@@ -8,7 +8,7 @@ export interface HasId {
 export class ArrayLoader<T extends HasId, TParameters> {
     private loadingParameters: string | null = null;
     @observable private loadedParameters: string | null = null;
-    @observable private result: T[] | null = null;
+    @observable.shallow private result: T[] | null = null;
     cache: T[];
 
     constructor(
@@ -19,7 +19,7 @@ export class ArrayLoader<T extends HasId, TParameters> {
         private options?: LoaderOptions<T>,
     ) {
         makeObservable(this);
-        this.cache = cache || observable([]);
+        this.cache = observable.array(cache || [], { deep: false });
     }
 
     /** Call this only in a @computed or in a render() with @observer */
@@ -79,7 +79,7 @@ export class ArrayLoader<T extends HasId, TParameters> {
             if (this.result) {
                 this.result.splice(0);
             } else {
-                this.result = [];
+                this.result = observable.array([], { deep: false });
             }
             for (const value of values) {
                 this.addValue(value);

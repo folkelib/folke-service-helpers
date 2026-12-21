@@ -13,7 +13,7 @@
     },
     "peerDependencies": {
         "mobx": "^6.13.5",
-        "mobx-react-lite": "^4.1.0",
+        "mobx-react-lite": "^4.1.0 || ^5.1.4",
         "react": "^19.0.0",
         "react-dom": "^19.0.0"
     },
@@ -28,6 +28,7 @@
         "eslint-plugin-react": "^7.37.5",
         "jest": "^30.2.0",
         "jest-environment-jsdom": "^30.2.0",
+        "jest-util": "^30.2.0",
         "mobx": "^6.15.0",
         "prettier": "^3.7.4",
         "react": "^19.2.3",

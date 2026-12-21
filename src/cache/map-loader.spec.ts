@@ -2,6 +2,40 @@ import { test, expect } from "@jest/globals";
 import { when } from "mobx";
 import { LoaderResponse, MapLoader } from ".";
 
+test("MapLoader exposes cached entries and supports manual cache updates", async () => {
+    const changed: string[] = [];
+    const cache = new MapLoader(async (id: number) => ({ ok: true as const, value: `v${id}` }), { onChange: value => changed.push(value) });
+    cache.updateCache([1], "manual");
+    cache.updateCache([2], "loaded");
+    expect(cache.getCached()).toEqual([[[1], "manual"], [[2], "loaded"]]);
+    expect(cache.getCached(([id]) => id === 2)).toEqual([[[2], "loaded"]]);
+    expect(cache.getCachedValues()).toEqual(["manual", "loaded"]);
+    expect(cache.getValue(1)).toBe("manual");
+    expect(changed).toEqual([]);
+});
+
+test("MapLoader caches failures as null and retries them", async () => {
+    let calls = 0;
+    const cache = new MapLoader<number, [string]>(async () => {
+        calls++;
+        return { ok: false };
+    });
+    cache.getValue("id");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(cache.getValue("id")).toBeNull();
+    expect(cache.getCached()).toEqual([]);
+    cache.getValue("id");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(calls).toBe(2);
+});
+
+test("MapLoader supports readonly observable cache mode", async () => {
+    const cache = new MapLoader(async (id: number) => ({ ok: true as const, value: id }), { readonly: true });
+    cache.getValue(3);
+    await when(() => cache.getValue(3) === 3);
+    expect(cache.getCachedValues()).toEqual([3]);
+});
+
 test("getValue", async () => {
     // Arrange
     const loader = (id: number) => Promise.resolve({ ok: true, value: id + 1 });
