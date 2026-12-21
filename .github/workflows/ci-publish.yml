@@ -1,6 +1,7 @@
 name: CI and npm publish
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:

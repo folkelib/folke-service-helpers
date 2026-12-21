@@ -11,5 +11,6 @@
         "rootDir": "src",
         "outDir": "dist",
         "skipLibCheck": true
-    }
+    },
+    "exclude": ["**/*.spec.ts"]
 }
