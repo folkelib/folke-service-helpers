@@ -23,7 +23,7 @@ export class MapLoader<TValue, TParameters extends unknown[]> {
         const cache = this.cache.get(serialized);
 
         if (this.loadingParameters)
-            if (cache !== undefined) {
+            if (cache !== undefined && cache !== null) {
                 return cache;
             }
         const loading = this.loadingParameters.get(serialized);
