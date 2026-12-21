@@ -1,6 +1,6 @@
 {
     "name": "folke-service-helpers",
-    "version": "3.7.3",
+    "version": "3.7.4",
     "main": "dist/index.js",
     "repository": {
         "type": "git",
@@ -41,5 +41,8 @@
         "ts-jest": "^29.4.6",
         "typescript": "^5.9.3"
     },
-    "packageManager": "yarn@4.5.3"
+    "packageManager": "yarn@4.5.3",
+    "files": [
+        "dist"
+    ]
 }
