@@ -19,6 +19,7 @@ jobs:
           node-version: 24
           cache: yarn
       - run: corepack enable
+      - run: npm install --global npm@11.6.2
       - run: yarn install --immutable
       - run: yarn test --coverage --runInBand
       - run: yarn build
