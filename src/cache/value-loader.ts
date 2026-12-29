@@ -5,8 +5,8 @@ import { LoaderOptions, LoaderResponse } from "./options";
  * If you want to keep several values in cache, use MapLoader.
  */
 export class ValueLoader<TValue, TParameters extends unknown[]> {
-    @observable cache: TValue | null = null;
-    @observable private loadedParameters: string | null = null;
+    cache: TValue | null = null;
+    private loadedParameters: string | null = null;
     private loadingParameters: string | null = null;
     allowNotIdentified = false;
 
@@ -16,7 +16,14 @@ export class ValueLoader<TValue, TParameters extends unknown[]> {
         ) => Promise<LoaderResponse<TValue>>,
         private options?: LoaderOptions<TValue>,
     ) {
-        makeObservable(this);
+        makeObservable<typeof this, "loadedParameters" | "setValue">(this, {
+            cache: observable,
+            loadedParameters: observable,
+            refresh: action,
+            invalidate: action,
+            isLoading: computed,
+            setValue: action,
+        });
     }
 
     /** Call this only in a @computed or in a render() with @observer */
@@ -44,7 +51,6 @@ export class ValueLoader<TValue, TParameters extends unknown[]> {
         });
     }
 
-    @action
     refresh() {
         if (this.loadedParameters)
             this.load(
@@ -53,16 +59,14 @@ export class ValueLoader<TValue, TParameters extends unknown[]> {
             );
     }
 
-    @action
     invalidate() {
         this.loadedParameters = null;
     }
 
-    @computed get isLoading() {
+    get isLoading() {
         return this.loadingParameters !== null;
     }
 
-    @action
     protected setValue(value: TValue | null, serialized: string) {
         if (this.loadingParameters === serialized) {
             this.cache = value;

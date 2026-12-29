@@ -7,8 +7,8 @@ export interface HasId {
 
 export class ArrayLoader<T extends HasId, TParameters> {
     private loadingParameters: string | null = null;
-    @observable private loadedParameters: string | null = null;
-    @observable.shallow private result: T[] | null = null;
+    private loadedParameters: string | null = null;
+    private result: T[] | null = null;
     cache: T[];
 
     constructor(
@@ -18,7 +18,17 @@ export class ArrayLoader<T extends HasId, TParameters> {
         ) => Promise<LoaderResponse<T[]>>,
         private options?: LoaderOptions<T>,
     ) {
-        makeObservable(this);
+        makeObservable<
+            typeof this,
+            "loadedParameters" | "result" | "addValue" | "updateValue" | "deleteValue" | "setValues"
+        >(this, {
+            loadedParameters: observable,
+            result: observable,
+            addValue: action,
+            updateValue: action,
+            deleteValue: action,
+            setValues: action,
+        });
         this.cache = observable.array(cache || [], { deep: false });
     }
 
@@ -39,7 +49,6 @@ export class ArrayLoader<T extends HasId, TParameters> {
         return this.result;
     }
 
-    @action
     protected addValue(value: T) {
         if (!this.result) return;
         const id = value.id;
@@ -55,7 +64,6 @@ export class ArrayLoader<T extends HasId, TParameters> {
         }
     }
 
-    @action
     protected updateValue(value: T) {
         const id = value.id;
         const existing = this.cache.find((x) => x.id === id);
@@ -65,7 +73,6 @@ export class ArrayLoader<T extends HasId, TParameters> {
         }
     }
 
-    @action
     protected deleteValue(value: T) {
         if (!this.result) return;
         const id = value.id;
@@ -73,7 +80,6 @@ export class ArrayLoader<T extends HasId, TParameters> {
         if (index >= 0) this.result.splice(index, 1);
     }
 
-    @action
     protected setValues(serialized: string, values: T[]) {
         if (this.loadingParameters === serialized) {
             if (this.result) {

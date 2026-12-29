@@ -2,8 +2,8 @@ import { observable, action, computed, makeObservable } from "mobx";
 import { LoaderOptions, LoaderResponse } from "./options";
 
 export class SingletonLoader<TValue> {
-    @observable cache: TValue | null = null;
-    @observable private loaded = false;
+    cache: TValue | null = null;
+    private loaded = false;
     private loading = false;
     allowNotIdentified = false;
 
@@ -11,7 +11,14 @@ export class SingletonLoader<TValue> {
         private loader: () => Promise<LoaderResponse<TValue>>,
         private options?: LoaderOptions<TValue>,
     ) {
-        makeObservable(this);
+        makeObservable<typeof this, "loaded" | "setValue">(this, {
+            cache: observable,
+            loaded: observable,
+            refresh: action,
+            invalidate: action,
+            isLoading: computed,
+            setValue: action,
+        });
     }
 
     /** Call this only in a @computed or in a render() with @observer */
@@ -38,21 +45,18 @@ export class SingletonLoader<TValue> {
         });
     }
 
-    @action
     refresh() {
         if (this.loaded) this.load();
     }
 
-    @action
     invalidate() {
         this.loaded = false;
     }
 
-    @computed get isLoading() {
+    get isLoading() {
         return this.loading;
     }
 
-    @action
     protected setValue(value: TValue | null) {
         if (this.loading) {
             this.cache = value;

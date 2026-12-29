@@ -11,8 +11,10 @@ export class MapLoader<TValue, TParameters extends unknown[]> {
         ) => Promise<LoaderResponse<TValue>>,
         private options?: LoaderOptions<TValue>,
     ) {
+        this.cache = observable.map(this.cache, {
+            deep: !options?.readonly,
+        });
         makeObservable(this, {
-            cache: options?.readonly ? observable.shallow : observable,
             setValue: action,
         });
     }
