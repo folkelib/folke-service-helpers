@@ -1,5 +1,5 @@
 import { test, expect } from "@jest/globals";
-import { when } from "mobx";
+import { isObservable, when } from "mobx";
 import { LoaderResponse, MapLoader } from ".";
 
 test("MapLoader exposes cached entries and supports manual cache updates", async () => {
@@ -34,6 +34,23 @@ test("MapLoader supports readonly observable cache mode", async () => {
     cache.getValue(3);
     await when(() => cache.getValue(3) === 3);
     expect(cache.getCachedValues()).toEqual([3]);
+});
+
+test("MapLoader keeps readonly cache values shallow", () => {
+    const value = { label: "cached" };
+    const deepCache = new MapLoader<{ label: string }, [number]>(
+        async () => ({ ok: true as const, value }),
+    );
+    const readonlyCache = new MapLoader<{ label: string }, [number]>(
+        async () => ({ ok: true as const, value }),
+        { readonly: true },
+    );
+
+    deepCache.updateCache([1], value);
+    readonlyCache.updateCache([1], value);
+
+    expect(isObservable(deepCache.cache.get(JSON.stringify([1])))).toBe(true);
+    expect(isObservable(readonlyCache.cache.get(JSON.stringify([1])))).toBe(false);
 });
 
 test("getValue", async () => {
