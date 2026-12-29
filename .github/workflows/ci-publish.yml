@@ -14,8 +14,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: yarn
@@ -33,14 +33,14 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      # Keep registry-url unset so npm uses the Trusted Publisher OIDC flow.
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: yarn
-          registry-url: https://registry.npmjs.org
       - run: corepack enable
       - run: npm install --global npm@11.6.2
       - run: yarn install --immutable
       - run: yarn build
-      - run: npm publish --provenance --access public
+      - run: npm publish --access public
