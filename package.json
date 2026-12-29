@@ -4,7 +4,7 @@
     "main": "dist/index.js",
     "repository": {
         "type": "git",
-        "url": "https://github.com/FolkeLib/folke-service-helpers.git"
+        "url": "https://github.com/folkelib/folke-service-helpers"
     },
     "license": "MIT",
     "scripts": {
